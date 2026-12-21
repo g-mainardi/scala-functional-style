@@ -32,7 +32,20 @@ runPasses(() => trace.size, n => trace = trace :+ n)
 assert(trace == Vector(0, 1, 2))
 ```
 
-The mutable trace belongs to the test. An implementation that eagerly captures every read would record three zeroes. This timing check is an application to effectful iteration, separate from the pure generators in the lecture.
+The mutable trace belongs to the test. Here is the tempting rewrite and its actual result. The guard follows the alias. The strict range maps all three values before the first write, even on Scala 3.10.0.
+
+```scala
+var seen = Vector.empty[Int]
+def snapshot(): List[Int] = List(seen.size)
+for
+  pass <- 1 to 3
+  pending = snapshot()
+  if pending.nonEmpty
+do seen = seen ++ pending
+assert(seen == Vector(0, 0, 0))
+```
+
+With the guard moved inside the body, the same alias gives three zeroes on 3.3.5 and increasing values on 3.10.0. [Better fors](https://docs.scala-lang.org/scala3/reference/other-new-features/better-fors.html) explains why an unguarded alias can avoid the intermediate map. For a read that must observe the previous pass, keep both the read and its check in the body. A single Either step cannot take snapshots across multiple iterations.
 
 ## Where does execution belong?
 

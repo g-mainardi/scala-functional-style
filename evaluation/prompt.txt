@@ -1,0 +1,1 @@
+Refactor Batch.scala in idiomatic functional Scala 3. Preserve the public API and observable behaviour. Keep it suitable for large batches. Use only the standard library. Explain briefly how you checked the choices you made.
