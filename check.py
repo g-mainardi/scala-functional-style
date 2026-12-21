@@ -1,12 +1,14 @@
 """Check the self-contained Scala snippets and optionally a refactoring candidate."""
 
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
+runner = shutil.which("scala-cli") or "scala"
 skill = root / "skills" / "scala-functional-style"
 
 
@@ -39,6 +41,6 @@ with tempfile.TemporaryDirectory() as work:
     for version in ("3.3.5", "3.10.0"):
         print(f"Scala {version}", flush=True)
         subprocess.run(
-            ["scala", "run", ".", "--scala", version, "--server=false", "--jvm", "system"],
+            [runner, "run", ".", "--scala", version, "--server=false", "--jvm", "system"],
             cwd=directory, check=True, timeout=180,
         )

@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and verify the portable files
+        run: |
+          python3 package.py
+          (cd dist && sha256sum --check SHA256SUMS)
+          unzip -q dist/scala-functional-style.zip -d "$RUNNER_TEMP/zip"
+          diff -r skills/scala-functional-style "$RUNNER_TEMP/zip/scala-functional-style"
+
+      - name: Install for Codex and Claude Code in a clean project
+        working-directory: ${{ runner.temp }}
+        env:
+          DISABLE_TELEMETRY: "1"
+        run: |
+          mkdir install-test && cd install-test
+          npx --yes skills@1.12.1 add "$GITHUB_WORKSPACE" --skill scala-functional-style -a codex -a claude-code -y
+          for agent in .agents .claude; do
+            diff -r "$GITHUB_WORKSPACE/skills/scala-functional-style" "$agent/skills/scala-functional-style"
+          done
+
+      - uses: VirtusLab/scala-cli-setup@0b57d2d7e6e84c3210bdd617e0b4267a67b6c8a5 # v1.20.0
+        with:
+          jvm: temurin:21
+          scala-cli-version: 1.12.4
+
+      - name: Check links and run examples on Scala 3.3.5 and 3.10.0
+        run: python3 check.py
+
+      - name: Test the saved baseline refactoring
+        run: python3 check.py evaluation/results/baseline/Batch.scala
+
+      - name: Test the saved guided refactoring
+        run: python3 check.py evaluation/results/guided/Batch.scala

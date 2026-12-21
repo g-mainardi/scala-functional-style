@@ -1,10 +1,33 @@
 # Functional Scala 3 for coding agents
 
-[The skill](skills/scala-functional-style/SKILL.md) helps an agent choose a Scala 3 implementation from the behaviour the caller needs. For example, a queue may accept only the initial ready items. Partitioning the entire queue would also accept later items beyond a blocked entry.
+[![CI](https://github.com/g-mainardi/scala-functional-style/actions/workflows/ci.yml/badge.svg)](https://github.com/g-mainardi/scala-functional-style/actions/workflows/ci.yml) [Latest release](https://github.com/g-mainardi/scala-functional-style/releases/latest) · [MIT](LICENSE)
 
-## Use in a project
+[This skill](skills/scala-functional-style/SKILL.md) helps coding agents write and review Scala 3 while preserving observable behaviour. For example, a queue may accept only the initial ready items. Partitioning the entire queue would also accept later items beyond a blocked entry.
 
-Copy `skills/scala-functional-style` into `.agents/skills/` and link `.claude/skills/scala-functional-style` to `../../.agents/skills/scala-functional-style` for Claude Code. The six Markdown files work offline. Keep the project's build commands, Scala version and API constraints in its own instructions. Record the source revision alongside a vendored copy and compare the two trees when updating it.
+## Install
+
+From your project directory, use the [skills CLI](https://github.com/vercel-labs/skills) to select your agent and install the tagged release.
+
+```sh
+npx skills add g-mainardi/scala-functional-style@v1.0.0 --skill scala-functional-style
+```
+
+For Codex and Claude Code together, add `-a codex -a claude-code`. Add `-g` for a user-level installation. The installed skill is Markdown and works offline. Scala, Python and a university account are only relevant for running checks or reading the original references.
+
+| Environment | Manual installation |
+| --- | --- |
+| Codex or a client that reads `.agents/skills/` | Extract the [skill ZIP](https://github.com/g-mainardi/scala-functional-style/releases/latest/download/scala-functional-style.zip) into `.agents/skills/` in your project. |
+| Claude Code | Extract the ZIP into `.claude/skills/`. If you already installed it for Codex, you can link `.claude/skills/scala-functional-style` to `../../.agents/skills/scala-functional-style`. |
+| Another [Agent Skills](https://agentskills.io/specification) client | Put the extracted `scala-functional-style/` folder in the skill directory supported by that client. |
+| An agent without skill discovery | Attach the [single Markdown guide](https://github.com/g-mainardi/scala-functional-style/releases/latest/download/scala-functional-style.md) or include it in the agent's project context. Ask it to apply the guide explicitly. |
+
+The ZIP contains one folder with `SKILL.md`, five reference notes and the license. Check that the entry point is one level below the client's skills directory. The [checksums](https://github.com/g-mainardi/scala-functional-style/releases/latest/download/SHA256SUMS) cover both downloads.
+
+## Try it
+
+> Use scala-functional-style to review this Scala 3 function. Explain which inputs would change behaviour if we replaced the loop with a fold, then propose the smallest safe refactoring.
+
+Give the agent the function or point it to your source file. Keep build commands, Scala versions and API constraints in the project's own instructions.
 
 ## How we developed the skill
 
@@ -24,7 +47,7 @@ References identify the slide numbers and pin links to the source revisions. Som
 
 ## Verification
 
-Run the following commands from this directory with Python 3, JDK 21 and the Scala CLI distribution of `scala` on PATH. The first run may download Scala dependencies.
+Run the following commands from this directory with Python 3, JDK 21 and Scala CLI on PATH as `scala-cli` or `scala`. The first run may download Scala dependencies.
 
 ```sh
 python3 check.py
@@ -35,3 +58,11 @@ python3 check.py evaluation/results/guided/Batch.scala
 The first command checks relative links and runs the Scala blocks in separate local scopes. The next two run the same behavioural checks on each saved answer. Use reviewed candidate files only, since these commands execute them. The [comparison report](evaluation/README.md) records the prompt, conditions, observations and limits.
 
 When adding a technique, include a case where another plausible choice would behave differently. Keep slide numbers and commit links next to the explanation. Run both compilers and check for a version difference before generalising a rule.
+
+## Distribution
+
+CI runs on pull requests and pushes to main. It checks the ZIP against the skill directory, installs the skill for Codex and Claude Code in a disposable project and runs the examples and saved refactorings on both Scala versions. CI replays the submitted code without invoking a model.
+
+Run `python3 package.py` from the repository root to build the ZIP, single Markdown guide and SHA-256 checksums in `dist/`. The guide includes every note in the order listed by the skill. Release assets are built from the tagged revision.
+
+The original skill, examples and supporting code use the [MIT license](LICENSE). Linked course materials remain with their respective authors and are excluded from the downloads.
