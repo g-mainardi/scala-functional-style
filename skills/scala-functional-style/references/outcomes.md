@@ -11,6 +11,23 @@ assert(preferred(None, Some("B")) == Some("B"))
 assert(preferred(None, None).isEmpty)
 ```
 
+## What if a present value fails validation?
+
+Follow the data through each step. If validation tests a transformed value and the caller wants that value, use `map` before `filter`. Return the fallback with `getOrElse` for a plain result or `orElse` for an optional one. A callback of type `() => A` needs parentheses to produce an `A`. Keep that call inside the by-name fallback.
+
+```scala
+def minutes(seconds: Option[Int], default: () => Int): Int =
+  seconds.map(_ / 60).filter(_ > 0).getOrElse(default())
+
+assert(minutes(Some(125), () => sys.error("unexpected fallback")) == 2)
+assert(minutes(Some(30), () => 10) == 10)
+assert(minutes(None, () => 10) == 10)
+```
+
+If only a missing input permits fallback, apply `orElse` before parsing. Check whether a present but invalid input should produce an error.
+
+## What if each step has its own error?
+
 When the caller needs a reason, preserve it. This adaptation uses the standard Either to stop at the first error. Retain the existing error type and the exact boundary where exceptions are handled in a refactor.
 
 ```scala

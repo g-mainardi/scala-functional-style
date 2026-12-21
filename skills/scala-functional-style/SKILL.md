@@ -6,9 +6,11 @@ license: MIT
 
 # Functional Scala 3
 
-For a refactor, identify the observable contract first. Check empty inputs, order, duplicate handling, failure details, evaluation timing and how many times effects run. Preserve the existing public API unless a change is requested. Follow the local Scala version, formatter and project constraints.
+Before rewriting a loop, identify its seed, update, stopping condition and observable calls. Preserve the signature and the project's Scala version. Trace one input on which a tempting simplification gives a different result. Check the empty input and a rejected element followed by a valid one.
 
-Start with the input and result types. Choose the simplest operation that expresses the relationship. Keep a direct conditional for a binary choice. Name an intermediate value when it explains a domain decision.
+- Prefer immutable values and library operations. Keep a direct conditional for a binary choice and use exhaustive matching for distinct cases.
+- If an update is guarded, copy both branches into the step. A skipped update keeps the previous state. Check which value is returned after a transformation.
+- For callbacks, preserve order, count and the point where work stops. Choose a lazy traversal when later calls must be skipped. Keep dependent effects together in the same iteration.
 
 Use the section that matches the decision at hand.
 

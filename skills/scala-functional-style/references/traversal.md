@@ -12,17 +12,37 @@ assert(released.map(_.id) == List(1))
 assert(waiting.map(_.id) == List(2, 3))
 ```
 
-Use partition when every item should be classified. Use collect for a partial transformation, flatMap when each item may produce several results, and find or exists for a search that can stop early.
+Use `partition` when every item should be classified. Use `collect` for a partial transformation, `map` for one result per input and `flatMap` when each input contributes zero or more results.
 
-For accumulation over all elements, give the empty result and update a single immutable value. The following balance cannot fall below zero after any step. Summing all changes and clamping once would change the result.
+## First successful transformation
+
+Use `find` to return an input and `exists` for a Boolean. If a probe returns `Option[B]`, use an iterator to call it once per visited item. Extract the first success with `collectFirst`. A strict list's `map` would evaluate the entire input. Searching the mapped values with `find(_.isDefined)` produces `Option[Option[B]]`.
 
 ```scala
-def remaining(changes: List[Int]): Int =
-  changes.foldLeft(0)((balance, change) => (balance + change).max(0))
+def firstMatch[A, B](items: List[A], probe: A => Option[B]): Option[B] =
+  items.iterator.map(probe).collectFirst { case Some(value) => value }
 
-assert(remaining(Nil) == 0)
-assert(remaining(List(-2, 3)) == 3)
-assert(remaining(List(3, -2)) == 1)
+val visited = List("?", "12", "stop")
+def parse(s: String): Option[Int] =
+  if s == "stop" then sys.error("read past the answer") else s.toIntOption
+assert(firstMatch(visited, parse).contains(12))
+assert(firstMatch(List("?", "-"), parse).isEmpty)
+assert(firstMatch(List.empty[String], parse).isEmpty)
+```
+
+## Ordered accumulation
+
+Use `foldLeft` with the original initial state when each step depends on the state so far. The two branches below distinguish rejecting an update from resetting the state. Preserve the old value on a rejected step even when it is different from the seed.
+
+```scala
+def longest(initial: String, words: List[String]): String =
+  words.foldLeft(initial) { (best, word) =>
+    if word.length > best.length then word else best
+  }
+
+assert(longest("base", Nil) == "base")
+assert(longest("", List("red", "x", "sky")) == "red")
+assert(longest("a", List("bb", "ccc")) == "ccc")
 ```
 
 Use a local @tailrec loop when the next input depends on the evolving state and no simple traversal fits. For a tree, first match its constructors and consider maximum depth before relying on recursion. Avoid repeated append to a linked list.
@@ -66,3 +86,4 @@ assert(available(routes, Set.empty).isEmpty)
 - [06, slide 12](https://virtuale.unibo.it/mod/resource/view.php?id=2337048) and [Folding.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u06/lists/Folding.scala) contrast left accumulation with right construction. [Lab 03 tests](https://github.com/unibo-pps/pps-lab03/blob/0155892d889ca6864d9d5ffba66269d2032c23fe/src/test/scala/it/unibo/pps/u03/SequenceTest.scala) give order and empty-input cases.
 - [BTrees.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u03/BTrees.scala) illustrates structural recursion and short-circuit search.
 - [Lab 02, p. 9](https://virtuale.unibo.it/mod/resource/view.php?id=2314324) compares ordinary recursion with tail recursion.
+- [WorkingWithIterable.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u06/collections/WorkingWithIterable.scala) exposes iterator consumption. The first-success example applies it to a finite search.
