@@ -20,6 +20,6 @@ Use the section that matches the decision at hand.
 - [Absence and errors](references/outcomes.md) covers fallback, exception boundaries, dependent steps and the difference between sequencing and enumerating.
 - [State and effects](references/state.md) covers immutable transitions, callback ownership, delegation, deferred I/O and the timing of reads.
 
-Use the standard library when it supplies the operation. Course implementations of lists, optional values and monads expose how they work. Introduce a new abstraction when the domain needs it. The worked examples are original adaptations. The source links are for provenance and further study. The notes work offline.
+Use the standard library when it supplies the operation. Course implementations of lists, optional values and monads expose how they work. Introduce a new abstraction when the domain needs it. The worked examples are original adaptations. Consult the [PPS sources](references/sources.md) only to trace an example or study the original exercise. The notes work offline.
 
 For a review, describe a specific consequence and the smallest correction. Leave clear, correct code alone. For a change, run the project's checks and exercise an input that distinguishes the new implementation from a plausible wrong one.

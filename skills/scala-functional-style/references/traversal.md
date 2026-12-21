@@ -14,22 +14,6 @@ assert(waiting.map(_.id) == List(2, 3))
 
 Use `partition` when every item should be classified. Use `collect` for a partial transformation, `map` for one result per input and `flatMap` when each input contributes zero or more results.
 
-## First successful transformation
-
-Use `find` to return an input and `exists` for a Boolean. If a probe returns `Option[B]`, use an iterator to call it once per visited item. Extract the first success with `collectFirst`. A strict list's `map` would evaluate the entire input. Searching the mapped values with `find(_.isDefined)` produces `Option[Option[B]]`.
-
-```scala
-def firstMatch[A, B](items: List[A], probe: A => Option[B]): Option[B] =
-  items.iterator.map(probe).collectFirst { case Some(value) => value }
-
-val visited = List("?", "12", "stop")
-def parse(s: String): Option[Int] =
-  if s == "stop" then sys.error("read past the answer") else s.toIntOption
-assert(firstMatch(visited, parse).contains(12))
-assert(firstMatch(List("?", "-"), parse).isEmpty)
-assert(firstMatch(List.empty[String], parse).isEmpty)
-```
-
 ## Ordered accumulation
 
 Use `foldLeft` with the original initial state when each step depends on the state so far. The two branches below distinguish rejecting an update from resetting the state. Preserve the old value on a rejected step even when it is different from the seed.
@@ -80,10 +64,18 @@ assert(available(routes, Set(1, 2)) == Some(2))
 assert(available(routes, Set.empty).isEmpty)
 ```
 
-## PPS sources
+## First successful transformation
 
-- [Lab 06, p. 3](https://virtuale.unibo.it/mod/resource/view.php?id=2338927) and [OOFPList exercise](https://github.com/unibo-pps/pps-lab06/blob/580e6aeae9fa8be1ab1f666ee0eb89c79603dff5/src/main/scala/it/unibo/pps/ex1/OOFPList.scala) distinguish span and partition.
-- [06, slide 12](https://virtuale.unibo.it/mod/resource/view.php?id=2337048) and [Folding.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u06/lists/Folding.scala) contrast left accumulation with right construction. [Lab 03 tests](https://github.com/unibo-pps/pps-lab03/blob/0155892d889ca6864d9d5ffba66269d2032c23fe/src/test/scala/it/unibo/pps/u03/SequenceTest.scala) give order and empty-input cases.
-- [BTrees.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u03/BTrees.scala) illustrates structural recursion and short-circuit search.
-- [Lab 02, p. 9](https://virtuale.unibo.it/mod/resource/view.php?id=2314324) compares ordinary recursion with tail recursion.
-- [WorkingWithIterable.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u06/collections/WorkingWithIterable.scala) exposes iterator consumption. The first-success example applies it to a finite search.
+Use `find` to return an input and `exists` for a Boolean. If a probe returns `Option[B]`, use an iterator to call it once per visited item. Each success contributes one element and each failure contributes none. Flatten lazily with `flatMap`, then pull at most one element with `nextOption()`. A strict list would run the probe even after a success.
+
+```scala
+def firstMatch[A, B](items: List[A], probe: A => Option[B]): Option[B] =
+  items.iterator.flatMap(probe).nextOption()
+
+val visited = List("?", "12", "stop")
+def parse(s: String): Option[Int] =
+  if s == "stop" then sys.error("read past the answer") else s.toIntOption
+assert(firstMatch(visited, parse).contains(12))
+assert(firstMatch(List("?", "-"), parse).isEmpty)
+assert(firstMatch(List.empty[String], parse).isEmpty)
+```

@@ -11,21 +11,6 @@ assert(preferred(None, Some("B")) == Some("B"))
 assert(preferred(None, None).isEmpty)
 ```
 
-## What if a present value fails validation?
-
-Follow the data through each step. If validation tests a transformed value and the caller wants that value, use `map` before `filter`. Return the fallback with `getOrElse` for a plain result or `orElse` for an optional one. A callback of type `() => A` needs parentheses to produce an `A`. Keep that call inside the by-name fallback.
-
-```scala
-def minutes(seconds: Option[Int], default: () => Int): Int =
-  seconds.map(_ / 60).filter(_ > 0).getOrElse(default())
-
-assert(minutes(Some(125), () => sys.error("unexpected fallback")) == 2)
-assert(minutes(Some(30), () => 10) == 10)
-assert(minutes(None, () => 10) == 10)
-```
-
-If only a missing input permits fallback, apply `orElse` before parsing. Check whether a present but invalid input should produce an error.
-
 ## What if each step has its own error?
 
 When the caller needs a reason, preserve it. This adaptation uses the standard Either to stop at the first error. Retain the existing error type and the exact boundary where exceptions are handled in a refactor.
@@ -63,8 +48,19 @@ assert(parseDate("2025-02-29").failed.toOption.exists {
 })
 ```
 
-## PPS sources
+## What if a present value fails validation?
 
-- [06, slide 30](https://virtuale.unibo.it/mod/resource/view.php?id=2337048) and [UseOption.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u06/collections/UseOption.scala) show optional transformations.
-- [04, slides 35 and 40–43](https://virtuale.unibo.it/mod/resource/view.php?id=2323400) and [Motivation.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u04/monads/Motivation.scala) contrast optional computations and combinations. The error strings and Either example above are original applications.
-- [Lab 04](https://virtuale.unibo.it/mod/resource/view.php?id=2329889) and the [Try exercise](https://github.com/unibo-pps/pps-lab04/blob/6e5dfe22ecff263e5abd932892a9529d63cbfd48/src/main/scala/it/unibo/pps/tasks/monads/Ex6TryModel.scala) specify propagation of the first exception. The exercise is a template. This example uses the standard library.
+Follow the data through each step. If validation tests a transformed value and the caller wants that value, use `map` before `filter`. Return the fallback with `getOrElse` for a plain result or `orElse` for an optional one. A callback of type `() => A` needs parentheses to produce an `A`. Keep that call inside the by-name fallback.
+
+```scala
+def minutes(seconds: Option[Int], default: () => Int): Int =
+  seconds.map(_ / 60).filter(_ > 0).getOrElse(default())
+
+assert(minutes(Some(125), () => sys.error("unexpected fallback")) == 2)
+assert(minutes(Some(30), () => 10) == 10)
+assert(minutes(None, () => 10) == 10)
+```
+
+If only a missing input permits fallback, apply `orElse` before parsing. Check whether a present but invalid input should produce an error.
+
+Check the last argument against the result type. For `default: () => Int`, `getOrElse(default)` can return the function itself. Use `getOrElse(default())` to obtain an integer only on failure.

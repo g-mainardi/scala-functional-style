@@ -63,10 +63,3 @@ assert(next() == "second")
 ```
 
 Check the actual implementation before assuming a `flatMap` is lazy. In the lecture's small IO example it invokes the first action inside `flatMap`. Production effect libraries can have different execution semantics.
-
-## PPS sources
-
-- [04, slides 47–48](https://virtuale.unibo.it/mod/resource/view.php?id=2323400) and [States.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u04/monads/States.scala) use the pair in the order (state, result).
-- [07, slides 36 and 50–51](https://virtuale.unibo.it/mod/resource/view.php?id=2351103) discuss stateful models and comprehension translation. [Comprehension.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u07/comprehension/Comprehension.scala) shows the pure version with several generators.
-- [04, slides 44–45](https://virtuale.unibo.it/mod/resource/view.php?id=2323400) and [IOs.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u04/monads/IOs.scala) illustrate the difference between representing a computation and executing it.
-- [05, slide 17](https://virtuale.unibo.it/mod/resource/view.php?id=2328856) and [IdiomaticLamp.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u05/IdiomaticLamp.scala) show private mutable state. [Exports.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u07/exports/Exports.scala) illustrates delegation.

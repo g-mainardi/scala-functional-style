@@ -34,10 +34,3 @@ assert(from(0).isEmpty)
 assert(from(65535).map(_.render).contains("65535"))
 assert(from(65536).isEmpty)
 ```
-
-## PPS sources
-
-- [02, slides 38–40](https://virtuale.unibo.it/mod/resource/view.php?id=2311287) and [AlgebraicDataTypes.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u02/AlgebraicDataTypes.scala) show sum types and case-specific data.
-- [04, slides 5–6](https://virtuale.unibo.it/mod/resource/view.php?id=2323400) and [EuroADT.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u04/adts/EuroADT.scala) illustrate the opaque representation. Choose validation and failure reporting for the target API.
-- [07, slides 33–36](https://virtuale.unibo.it/mod/resource/view.php?id=2351103) and [OOPFPLists.scala](https://github.com/mviroli/mviroli-public-pps25-code-scala/blob/d8c55bdcd73f25d34d3f9b653706e54e5b7e893a/src/main/scala/u07/extensions/OOPFPLists.scala) place operations in a companion.
-- [03, slides 42–44](https://virtuale.unibo.it/mod/resource/view.php?id=2318395) show how extension methods keep the representation separate from the operations.
