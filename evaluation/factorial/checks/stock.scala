@@ -1,0 +1,6 @@
+assert(stock(7, Nil) == 7)
+assert(stock(-1, Nil) == -1)
+assert(stock(2, List(-4, 3)) == 5)
+assert(stock(4, List(-4, -1, 0, 3, -5)) == 3)
+assert(stock(0, List(4, 3, -6, -2, 1)) == 2)
+assert(stock(Int.MaxValue, List(1)) == Int.MaxValue)

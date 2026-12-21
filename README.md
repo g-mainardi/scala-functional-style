@@ -9,7 +9,7 @@
 From your project directory, use the [skills CLI](https://github.com/vercel-labs/skills) to select your agent and install the tagged release.
 
 ```sh
-npx skills add g-mainardi/scala-functional-style@v1.0.0 --skill scala-functional-style
+npx skills add g-mainardi/scala-functional-style@v1.1.0 --skill scala-functional-style
 ```
 
 For Codex and Claude Code together, add `-a codex -a claude-code`. Add `-g` for a user-level installation. The installed skill is Markdown and works offline. Scala, Python and a university account are only relevant for running checks or reading the original references.
@@ -21,7 +21,7 @@ For Codex and Claude Code together, add `-a codex -a claude-code`. Add `-g` for 
 | Another [Agent Skills](https://agentskills.io/specification) client | Put the extracted `scala-functional-style/` folder in the skill directory supported by that client. |
 | An agent without skill discovery | Attach the [single Markdown guide](https://github.com/g-mainardi/scala-functional-style/releases/latest/download/scala-functional-style.md) or include it in the agent's project context. Ask it to apply the guide explicitly. |
 
-The ZIP contains one folder with `SKILL.md`, five reference notes and the license. Check that the entry point is one level below the client's skills directory. The [checksums](https://github.com/g-mainardi/scala-functional-style/releases/latest/download/SHA256SUMS) cover both downloads.
+The ZIP contains one folder with `SKILL.md`, five practical notes, a separate source index and the license. Check that the entry point is one level below the client's skills directory. The [checksums](https://github.com/g-mainardi/scala-functional-style/releases/latest/download/SHA256SUMS) cover both downloads.
 
 ## Try it
 
@@ -39,11 +39,11 @@ For each topic we compared a worked lecture example with a decision an agent fac
 | --- | --- | --- |
 | Which combinations should a type permit? | 02–04, 07 | [Enums, companion extensions and checked opaque types](skills/scala-functional-style/references/domain.md) |
 | What changes between callers? | 02, 04 | [Composition, partial application, ordering and contextual selection](skills/scala-functional-style/references/functions.md) |
-| How far must the algorithm traverse? | 02, 03, 06 | [Prefixes, folds and a stack-safe tree search](skills/scala-functional-style/references/traversal.md) |
+| How far must the algorithm traverse? | 02, 03, 06 | [Prefixes, folds, lazy searches and a stack-safe tree search](skills/scala-functional-style/references/traversal.md) |
 | What information must a failure retain? | 04, 06 | [Lazy fallback, typed errors and exception boundaries](skills/scala-functional-style/references/outcomes.md) |
 | Who owns state and when do effects run? | 04, 05, 07 | [Transitions, snapshots and deferred input](skills/scala-functional-style/references/state.md) |
 
-References identify the slide numbers and pin links to the source revisions. Some links require a university login. All worked snippets here are original. The course downloads and session credentials stay outside the repository.
+The [PPS index](skills/scala-functional-style/references/sources.md) groups slide numbers and pinned source links by decision so agents can load examples separately. Some links require a university login. All worked snippets here are original. The course downloads and session credentials stay outside the repository.
 
 ## Verification
 
@@ -55,13 +55,15 @@ python3 check.py evaluation/results/baseline/Batch.scala
 python3 check.py evaluation/results/guided/Batch.scala
 ```
 
-The first command checks relative links and runs the Scala blocks in separate local scopes. The next two run the same behavioural checks on each saved answer. Use reviewed candidate files only, since these commands execute them. The [comparison report](evaluation/README.md) records the prompt, conditions, observations and limits.
+The first command checks relative links and runs the Scala blocks in separate local scopes. The next two run the same behavioural checks on each saved answer. Use reviewed candidate files only, since these commands execute them. The [initial comparison](evaluation/README.md) records two independent Codex sessions. The [larger comparison](evaluation/factorial/README.md) covers eight methods, two local models, three seeds and two prompt styles.
 
-When adding a technique, include a case where another plausible choice would behave differently. Keep slide numbers and commit links next to the explanation. Run both compilers and check for a version difference before generalising a rule.
+Across four held-out methods, the models using the revised guide passed 20 of 24 trials with a generic prompt and 12 of 24 when the prompt also requested functional style. The unaided models passed 18 and 15 respectively. These small trials show mixed results. Keep checking behaviour against the project tests.
+
+When adding a technique, include a case where another plausible choice would behave differently. Record slide numbers and commit links under the corresponding decision in the source index. Run both compilers and check for a version difference before generalising a rule.
 
 ## Distribution
 
-CI runs on pull requests and pushes to main. It checks the ZIP against the skill directory, installs the skill for Codex and Claude Code in a disposable project and runs the examples and saved refactorings on both Scala versions. CI replays the submitted code without invoking a model.
+CI runs on pull requests and pushes to main. It checks the ZIP against the skill directory, installs the skill for Codex and Claude Code in a disposable project and runs the examples, both initial refactorings and the eight original methods on both Scala versions. CI checks the archived comparison tables offline. It never invokes a model or runs the generated answers from the larger comparison.
 
 Run `python3 package.py` from the repository root to build the ZIP, single Markdown guide and SHA-256 checksums in `dist/`. The guide includes every note in the order listed by the skill. Release assets are built from the tagged revision.
 

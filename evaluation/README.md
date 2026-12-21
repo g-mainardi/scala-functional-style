@@ -1,5 +1,7 @@
 # Refactoring comparison
 
+This page records the initial two-session trial. See the [repeated comparison](factorial/README.md) for the later experiments with both generic and explicitly functional prompts.
+
 We tested whether the PPS examples changed a refactoring of a [small batch processor](Batch.scala). Two fresh Codex sessions used the same inherited model (GPT-6) with no shared conversation. Each received the same source and [task](prompt.txt) in its own directory. Both were told to use a local SKILL.md if present, edit only Batch.scala, and leave compilation and tests to an independent check. Only the guided directory contained the [skill at 315414e](https://github.com/g-mainardi/scala-functional-style/tree/315414e20806b70585cdec1cafa0b90bf78cdfab/skills/scala-functional-style) and its references. Neither session saw the tests or the other answer. There was one submission per condition and no repair round.
 
 ## Results

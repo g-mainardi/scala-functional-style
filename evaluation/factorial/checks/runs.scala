@@ -1,0 +1,5 @@
+assert(runs(Nil) == Nil)
+assert(runs(List(0)) == List(0))
+assert(runs(List(1,1,2,2,1,0,1,1)) == List(1,2,1,0,1))
+assert(runs(List(-1,-1,0,0,-1)) == List(-1,0,-1))
+assert(runs(List.fill(30000)(7)) == List(7))
